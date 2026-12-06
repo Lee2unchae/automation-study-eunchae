@@ -26,3 +26,6 @@ test_main.py:7: AssertionError
 # 3. 하드코딩 갯수
 1개 (URL = "https://v369.dev.l-walk.com")
 
+# 4. 5주차 과제 깨진 제목 
+[V5 ����] ���θ� ����ǽ� ������ QA
+
