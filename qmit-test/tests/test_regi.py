@@ -21,7 +21,7 @@ QMIT_ID = os.getenv("QMIT_ID")
 QMIT_PW = os.getenv("QMIT_PW")
 
 def test_프로젝트_등록(page: Page):
-    프로젝트명 = "[자동화 교육] 등록 실습" + time.strftime("%m%d-%H%M%S")
+    프로젝트명 = "[자동화 교육] 등록 실습_이은채" + time.strftime("%m%d-%H%M%S")
     로그인(page, QMIT_ID, QMIT_PW)
     page.get_by_text("프로젝트 등록").click()
     등록방식_고르기(page)
@@ -107,14 +107,14 @@ def test_첨부_파일(page: Page):
     기본정보_채우기(page, "[자동화 교육] 첨부파일")
     근무정보_채우기(page)
 
-    page.get_by_role("button", name="파일추가", exact=True).click()
-    
-    파일_경로 = Path(r"C:\Users\이은채\Pictures\Screenshots\qmeet.png")
-    assert 파일_경로.exists(), f"파일이 없음: {파일_경로}"
+    BASE_DIR = Path(__file__).resolve().parent.parent
+    첨부파일 = BASE_DIR / "fixtures" / "qmeet.png"
+
+    assert 첨부파일.exists(), f"첨부파일이 없습니다: {첨부파일}"
 
     파일_입력 = page.locator("input[type='file']").first
     파일_입력.wait_for(state="attached")
-    파일_입력.set_input_files(str(파일_경로))
+    파일_입력.set_input_files(str(첨부파일))
 
     expect(page.get_by_text("qmeet.png")).to_be_visible()
 

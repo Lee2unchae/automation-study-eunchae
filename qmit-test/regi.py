@@ -1,4 +1,5 @@
 import os
+from datetime import date, timedelta
 from dotenv import load_dotenv
 from playwright.sync_api import Page, expect
 
@@ -38,24 +39,28 @@ def 기본정보_채우기(page: Page, 프로젝트명):
 
 
 def 근무정보_채우기(page: Page):
+    오늘 = date.today()
+    시작일_값 = 오늘 + timedelta(weeks=2)
+    마감일_값 = 시작일_값 - timedelta(weeks=1)
+
     시작일 = page.get_by_test_id("start-day-picker")  # 희망 시작일
     년 = 시작일.get_by_test_id("year-input").get_by_role("textbox")
-    년.fill("2027")
+    년.fill(str(시작일_값.year))
     월 = 시작일.get_by_test_id("month-input").get_by_role("textbox")
-    월.fill("03")
-    page.keyboard.press("Tab")  # 12로 보정 확인용
+    월.fill(str(시작일_값.month))
+    page.keyboard.press("Tab")
     일 = 시작일.get_by_test_id("day-input").get_by_role("textbox")
-    일.fill("01")
+    일.fill(str(시작일_값.day))
     page.keyboard.press("Tab")
 
     마감일 = page.get_by_test_id("rcrt-end-day-picker")  # 모집 마감일
     년 = 마감일.get_by_test_id("year-input").get_by_role("textbox")
-    년.fill("2027")
+    년.fill(str(마감일_값.year))
     월 = 마감일.get_by_test_id("month-input").get_by_role("textbox")
-    월.fill("01")
-    page.keyboard.press("Tab")  # 12로 보정 확인용
+    월.fill(str(마감일_값.month))
+    page.keyboard.press("Tab")
     일 = 마감일.get_by_test_id("day-input").get_by_role("textbox")
-    일.fill("31")
+    일.fill(str(마감일_값.day))
     page.keyboard.press("Tab")
 
     기간 = page.get_by_test_id("pird-div-cd-select")  # 예상 기간
@@ -64,7 +69,18 @@ def 근무정보_채우기(page: Page):
     expect(기간).to_contain_text("주")
     page.get_by_placeholder("예상 기간을 숫자로 입력해 주세요.").fill("4")
 
-    page.get_by_test_id("work-div-cd-radio").get_by_text("비상주", exact=True).click()  # 근무방식
+    #page.get_by_test_id("work-div-cd-radio").get_by_text("비상주", exact=True).click() # 근무방식（비상주）
+    page.get_by_test_id("work-div-cd-radio").get_by_text("상주", exact=True).click()  # 근무방식（상주）
+
+    with page.expect_popup() as popup_info:
+        page.get_by_test_id("addr-input").click()
+
+    주소검색 = popup_info.value.frame_locator("iframe")
+    주소검색.locator("#region_name").fill("디지털로 178")
+    주소검색.locator("#region_name").press("Enter")
+    주소검색.locator(".link_post").first.click()
+      
+    page.get_by_test_id("addr-detail-input").get_by_role("textbox").fill("B동 10층 1014호")
 
     출근시간 = page.get_by_test_id("work-start-time-picker")  # 근무시간(출근 시간)
     시 = 출근시간.get_by_test_id("hour-input").get_by_role("textbox")
